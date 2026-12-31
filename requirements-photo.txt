@@ -1,0 +1,13 @@
+-r requirements.txt
+torch==2.7.1
+torchvision==0.22.1
+Pillow>=10.2
+timm==0.6.13
+mmcv==1.7.0
+matplotlib>=3.8
+einops>=0.7
+attrs>=23.2
+addict>=2.4
+PyYAML>=6.0
+packaging>=23
+yapf>=0.40

@@ -1,0 +1,5 @@
+numpy==2.4.6
+scipy==1.18.0; python_version >= "3.12"
+scipy>=1.11,<2; python_version < "3.12"
+opencv-python-headless==5.0.0.93
+pydicom==3.0.2

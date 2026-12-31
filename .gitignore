@@ -44,7 +44,9 @@ FaceSegmentation/
 *.onnx
 *.ckpt
 *.pkl
-!/models/gnm_head.npz
+*.npz.part*
+!/models/gnm_head.npz.part01
+!/models/gnm_head.npz.part02
 !/models/blazeface29.pt
 
 # Local Python environment, builds and secrets

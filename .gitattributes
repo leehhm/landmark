@@ -1,0 +1,5 @@
+# Keep the distributed files byte-identical to the manifest on every platform.
+* text=auto eol=lf
+*.pt binary
+*.npz binary
+*.part* binary
