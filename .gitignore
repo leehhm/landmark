@@ -20,6 +20,17 @@ DICOMDIR
 *.[jJ][pP][eE][gG]
 *.[pP][nN][gG]
 *.heic
+*.heif
+*.webp
+*.bmp
+*.gif
+*.mp4
+*.mov
+*.webm
+*.mha
+*.vtp
+*.nii.*
+*.jsonl
 *.tif
 *.tiff
 *.glb
@@ -36,9 +47,16 @@ DICOMDIR
 *.tar*
 *.7z
 
-# Only the two distributed model files belong here.
-landmark_468/
-FaceSegmentation/
+# Publish only the reviewed model files. Keep reconstructed and new weights local.
+**/.weights-*/
+**/DATA/
+**/RESULT/
+**/checkpoints/*
+!/mediapipe/blazeface29/checkpoints/pretrained/
+*.pt.part*
+!/landmark_468/best.pt.part0[12]
+!/FaceSegmentation/checkpoints/best.pt.part0[1-8]
+!/FaceSegmentation/classes.json
 *.pt
 *.pth
 *.onnx
@@ -48,6 +66,8 @@ FaceSegmentation/
 !/models/gnm_head.npz.part01
 !/models/gnm_head.npz.part02
 !/models/blazeface29.pt
+!/mediapipe/blazeface29/checkpoints/pretrained/initialized29.pt
+!/mediapipe/blazeface29/checkpoints/pretrained/original6.pt
 
 # Local Python environment, builds and secrets
 .venv/
@@ -65,3 +85,6 @@ dist/
 .vscode/
 .idea/
 .DS_Store
+
+# Static MediaPipe reference topology only.
+!/landmark_468/canonical_face_model.obj

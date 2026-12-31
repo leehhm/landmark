@@ -1,6 +1,14 @@
-# GNM으로 새 얼굴 CBCT에 3D 머리 모형 맞추기
+# 얼굴 랜드마크 · 영역 분할 · GNM 3D 정합
 
-이 패키지는 **한 사람의 CBCT 한 시리즈를 읽어 GNM Head 4.0을 정합**합니다. CT만 있으면 3D 메쉬, 68점 좌표와 부위별 거리표를 만듭니다. 같은 사람의 원본 사진과 보유 중인 두 모델을 연결하면 사진 질감이 포함된 GLB도 만듭니다. 실행은 로컬 CPU에서 이뤄집니다.
+이 패키지는 **한 사람의 CBCT 한 시리즈를 읽어 GNM Head 4.0을 정합**합니다. CT만 있으면 3D 메쉬, 68점 좌표와 부위별 거리표를 만듭니다. 같은 사람의 사진을 추가하면 머리 윤곽과 468점 좌표를 이용해 사진 질감이 포함된 GLB도 만듭니다. GNM 정합은 로컬 CPU에서 실행합니다.
+
+사진 한 장만 처리하려면 아래 표에서 원하는 작업을 선택하세요. 사진용 모델 세 개는 CBCT 없이도 개별 실행할 수 있습니다. **입력 스캔, 얼굴 사진, 개인별 모형과 학습 데이터는 포함하지 않습니다.**
+
+| 사진 작업 | 모델과 실행 안내 | 입력과 출력 |
+|---|---|---|
+| 얼굴 검출과 29점 학습 | [BlazeFace29](mediapipe/blazeface29/README.md) | 원본 이미지 → 얼굴 박스와 29점 |
+| 468점 추론 | [MobileNetV3-Large](landmark_468/README.md) | 정사각형 얼굴 크롭 → 좌표 CSV와 표시 이미지 |
+| 19클래스 얼굴 분할 | [FGTBT](FaceSegmentation/README.md) | 얼굴 크롭 → 마스크, 부위별 색상 지도와 오버레이 |
 
 ## 시작하기
 
@@ -20,7 +28,9 @@ cd "$HOME/work/GNM_CT_runner"
 
 ### 모델 준비
 
-CT만 사용할 때는 저장소의 파일로 실행할 수 있습니다. GNM Head 4.0 원본 가중치는 [models](models)에 `gnm_head.npz.part01`과 `gnm_head.npz.part02`로 나누어 담았습니다. [로더](engine/gnm_weights.py)가 실행할 때 메모리에서 두 부분을 합치고 원본의 SHA-256을 검증합니다. 수동으로 합치거나 모델을 따로 다운로드할 필요가 없습니다. 사진을 함께 사용할 때는 보유 중인 468점 랜드마크 모델과 FGTBT 19클래스 분할 모델을 아래와 같이 연결하세요.
+CT만 사용할 때는 저장소의 파일로 실행할 수 있습니다. GNM Head 4.0 원본 가중치는 [models](models)에 `gnm_head.npz.part01`과 `gnm_head.npz.part02`로 나누어 담았습니다. [로더](engine/gnm_weights.py)가 실행할 때 메모리에서 두 부분을 합치고 원본의 SHA-256을 검증합니다. 수동으로 합치거나 모델을 따로 다운로드할 필요가 없습니다. 사진 모드에는 BlazeFace29, 468점 모델, FGTBT 분할 모델의 추론 가중치도 포함되어 있습니다.
+
+처음 사용할 때 [prepare_weights.py](prepare_weights.py)가 468점 모델 2개 조각과 분할 모델 8개 조각을 각각 합치고 SHA-256을 검증한 후 두 모델 폴더에 `best.pt`를 만듭니다. 저장소에 쓰기 권한과 약 270 MB의 추가 공간이 필요합니다. `python prepare_weights.py`를 먼저 실행해 두 모델을 준비할 수도 있습니다. 기존 파일이 예상한 내용과 다르면 덮어쓰지 않고 멈춥니다.
 
 ### 기존 HU_1과의 관계
 
@@ -28,24 +38,20 @@ HU_1은 특정 촬영의 표면, 고정 대응점, 보정 이력을 사용해 �
 
 ## 1. 입력을 준비하기
 
-예시에서 `$HOME/work`는 작업 경로입니다. 아래와 같이 배치하면 외부 모델 경로를 자동으로 찾습니다. CT만 처리할 때는 `photos`, `landmark_468`, `FaceSegmentation` 폴더를 생략하세요.
+예시에서 `$HOME/work`는 작업 경로입니다. CT만 처리할 때는 `photos/`를 생략하세요. 개인 입력과 결과는 저장소 밖에 두세요.
 
 ```text
 work/
 ├── GNM_CT_runner/                 이 저장소를 받은 폴더
 │   ├── run.py
 │   ├── refine_local.py
+│   ├── prepare_weights.py
 │   ├── engine/
-│   ├── models/
+│   ├── models/                    GNM 및 BlazeFace29 추론 가중치
+│   ├── landmark_468/              468점 모델과 가중치
+│   ├── FaceSegmentation/          19클래스 분할 모델과 가중치
+│   ├── mediapipe/blazeface29/     검출기 학습과 추론
 │   └── README.md
-├── landmark_468/                  수신자 보유
-│   ├── model_best_pt.py
-│   └── best.pt
-├── FaceSegmentation/              수신자 보유
-│   ├── src/faceseg/
-│   ├── vendor/FGTBT/
-│   ├── checkpoints/best.pt
-│   └── wheels/                     로컬 mmcv 휠이 있으면 설치에 사용
 └── input/
     └── subject_A/
         ├── DICOM/                  한 시리즈의 .dcm 파일만 배치
@@ -86,15 +92,15 @@ python run.py --check
 
 `--check`는 개인 데이터 없이 GNM의 정점 수와 랜드마크, C++ 모듈 로딩, 삼각형 거리 및 교차, 상하 표면, 국소 분할 등을 확인합니다. `-O` 옵션은 좌표 검사를 끄므로 사용하지 마세요.
 
-사진도 처리한다면 같은 환경에서 추가로 실행합니다. 이미 호환되는 PyTorch와 torchvision이 설치돼 있다면 첫 명령은 생략할 수 있습니다. 로컬 휠이 없으면 `--find-links ../FaceSegmentation/wheels`를 생략하세요.
+사진도 처리한다면 같은 환경에서 추가로 실행합니다. 이미 호환되는 PyTorch와 torchvision이 설치돼 있다면 첫 명령은 생략할 수 있습니다.
 
 ```bash
 python -m pip install torch==2.7.1 torchvision==0.22.1 --index-url https://download.pytorch.org/whl/cpu
-python -m pip install --find-links ../FaceSegmentation/wheels -r requirements-photo.txt
+python -m pip install -r requirements-photo.txt
 python run.py --check --photos
 ```
 
-`--check --photos`는 세 모델의 가중치 로딩도 검사합니다. 외부 모델은 호환되는 추론 코드와 가중치를 함께 준비하세요. 서로 같은 파일명을 쓰는 두 `best.pt`를 한 폴더에 합치지 마세요. 신뢰할 수 있는 모델 폴더만 지정하세요.
+`--check --photos`는 세 모델의 가중치 로딩도 검사합니다. 기본 실행은 저장소 안의 모델을 사용합니다. 별도 경로를 지정한다면 호환되는 추론 코드와 가중치를 갖춘 신뢰할 수 있는 폴더를 사용하세요.
 
 ## 3. 실행하기
 
@@ -151,7 +157,7 @@ python refine_local.py --run "$HOME/work/results/fit_rgb"
 
 1. `engine/volume.py`에서 DICOM 강도 보정을 적용하고 작은 고립 영역을 제거합니다. 네 수평 방향과 위·아래 방향에서 강도가 −400을 처음 지나는 표면을 구합니다. 이는 이 촬영 환경에서 사용한 설정입니다. 장치나 촬영 조건이 다르면 표면을 먼저 확인하세요. 피부에 붙은 구조물도 표면에 들어올 수 있습니다.
 2. `engine/fit.py`가 4방향 격자로 회전·이동·축척과 GNM 형상 계수 170개를 맞춥니다. `engine/evaluate.py`가 6방향 표면으로 정점을 추가 보정합니다. GNM 기본 구조는 정점 17,821개와 삼각형 35,324개입니다.
-3. 사진 모드에서는 동봉한 BlazeFace29가 얼굴 박스를 구합니다. 수신자의 468점 모델과 FGTBT 19클래스 분할 모델이 사진별 좌표와 머리 윤곽을 구합니다. 카메라를 맞춘 뒤 CT 비교 영역을 고정하고 머리 윗부분을 보완합니다. 보이지 않은 뒤통수나 머리카락 아래 두피에는 GNM의 추정 형상이 남습니다. 사진이 닿지 않은 질감은 주변 색 등으로 채웁니다.
+3. 사진 모드에서는 동봉한 BlazeFace29가 얼굴 박스를 구합니다. 동봉한 468점 모델과 FGTBT 19클래스 분할 모델이 사진별 좌표와 머리 윤곽을 구합니다. 카메라를 맞춘 뒤 CT 비교 영역을 고정하고 머리 윗부분을 보완합니다. 보이지 않은 뒤통수나 머리카락 아래 두피에는 GNM의 추정 형상이 남습니다. 사진이 닿지 않은 질감은 주변 색 등으로 채웁니다.
 4. 기본 평가는 초기 정합에서 반경 86 mm, 위아래 4 mm 여백 안에 들어오는 외부 피부 정점을 고정합니다. 모델 정점에서 CT 삼각형까지, 모델 삼각형당 4개 표본에서 CT까지, CT 격자 정점에서 모델 삼각형까지의 최근접 거리를 구합니다. 겹치는 방향의 CT 표면은 중복 표집될 수 있습니다. 부위도 서로 겹칠 수 있어 행별 표본 수를 더하면 전체와 다를 수 있습니다.
 5. 선택 보정은 비교 범위의 얼굴 중심부 삼각형마다 7개 위치를 잡습니다. 이 중 최근접 거리가 0.982 mm를 넘는 곳을 분할 후보로 정하고, 기존 교차 부근은 분할에서 보호합니다. 원래 정점은 고정하고 새 정점만 최대 0.54 mm 안에서 조정합니다. 뒤집힘과 새 교차를 검사합니다. 귀와 CT 밖 머리는 이 단계에서 바뀌지 않습니다.
 
@@ -166,5 +172,5 @@ python refine_local.py --run "$HOME/work/results/fit_rgb"
 - 정합 수치를 반복 비교하려면 같은 Python과 라이브러리 버전을 유지하세요. 한 시험에서 NumPy 2.5.2와 2.4.6 환경 간에 최종 CT 보정 정점의 개별 좌표 성분이 최대 약 0.232 mm 달랐습니다. 이 값은 두 실행 사이의 차이입니다. 같은 2.4.6 환경에서 압축 전후의 CT 보정 정점은 일치했습니다.
 - 실행 중단 후에는 새 결과 폴더를 지정하세요. 기존 결과를 덮어쓰지 않습니다. 사진 관련 문제가 있으면 먼저 CT만 처리해 입력 규격부터 확인하세요.
 - 임시 폴더에서 공유 라이브러리 실행이 차단되면 `mkdir -p "$HOME/.cache/gnm-tmp"`와 `export TMPDIR="$HOME/.cache/gnm-tmp"`를 실행한 뒤 다시 시작하세요.
-- 저장소에는 GNM Head 4.0, 68점 정점 가중치 표, BlazeFace29 추론 가중치, 실행 코드와 의존성 목록이 들어 있습니다. `models/blazeface29.pt`에는 모델 상태와 점 개수만 보관했습니다. 원본 프로젝트와 고지 사항은 [Google GNM](https://github.com/google/GNM), [GNM 라이선스](licenses/GNM-LICENSE.txt), [MediaPipe 라이선스](licenses/MediaPipe-LICENSE.txt)에서 확인하세요.
+- 저장소에는 GNM Head 4.0, 68점 정점 가중치 표와 세 가지 사진 모델이 들어 있습니다. [FGTBT 및 SegFormer 사용 조건](FaceSegmentation/README.md)을 참고하세요. SegFormer 관련 코드는 비상업 연구와 평가 용도입니다. `models/blazeface29.pt`에는 모델 상태와 점 개수만 보관했습니다. 원본 프로젝트와 고지 사항은 [Google GNM](https://github.com/google/GNM), [GNM 라이선스](licenses/GNM-LICENSE.txt), [MediaPipe 라이선스](licenses/MediaPipe-LICENSE.txt)에서 확인하세요.
 - 실제 실행 후 **결과 폴더에는 식별 가능한 개인 정보가 생깁니다.** `photos/*.npz`에는 RGB 이미지가 들어가고 OBJ·GLB·NPZ·질감에도 개인 얼굴이 남습니다. 프로그램을 다시 공유할 때는 저장소 링크만 전달하세요. 입력과 결과는 저장소 밖에 두고 커밋 전에 파일 목록을 확인하세요.

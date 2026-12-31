@@ -1,0 +1,17 @@
+This source subset comes from the FGTBT implementation used to train the
+face parser. Only Python modules loaded by the inference path are included.
+Original copyright notices have been retained. Line endings use LF.
+
+FGTBT project
+https://github.com/Xi0ngxinyu/FGTBT
+See LICENSE in this directory for its MIT notice.
+
+MMSegmentation, copyright OpenMMLab
+https://github.com/open-mmlab/mmsegmentation
+See ../../../licenses/Apache-2.0.txt.
+
+The SegFormer-derived modules mix_transformer_evp.py and segformer_head.py
+include NVIDIA copyright notices. The NVIDIA Source Code License applies
+to that work. Its use is limited to non-commercial research or evaluation.
+https://github.com/NVlabs/SegFormer
+See ../../../licenses/SegFormer-LICENSE.txt.

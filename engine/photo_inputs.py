@@ -40,7 +40,7 @@ cv2.setNumThreads(1)
 
 
 def load_models(landmark_dir, seg_dir):
-    """Load the local detector and the two recipient-supplied model packages."""
+    """Load the detector, landmark regressor and face parser."""
     points = Path(landmark_dir).expanduser().resolve()
     seg = Path(seg_dir).expanduser().resolve()
     detector = ROOT / 'models' / 'blazeface29.pt'

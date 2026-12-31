@@ -1,0 +1,211 @@
+[
+  {
+    "id": 0,
+    "name": "background",
+    "name_ko": "배경",
+    "color_rgb": [
+      20,
+      20,
+      20
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 1,
+    "name": "neck",
+    "name_ko": "목",
+    "color_rgb": [
+      120,
+      100,
+      80
+    ],
+    "hidden_in_default_preview": true
+  },
+  {
+    "id": 2,
+    "name": "face",
+    "name_ko": "얼굴 피부",
+    "color_rgb": [
+      230,
+      180,
+      150
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 3,
+    "name": "cloth",
+    "name_ko": "옷",
+    "color_rgb": [
+      130,
+      130,
+      130
+    ],
+    "hidden_in_default_preview": true
+  },
+  {
+    "id": 4,
+    "name": "left_ear",
+    "name_ko": "왼쪽 귀",
+    "color_rgb": [
+      255,
+      210,
+      40
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 5,
+    "name": "right_ear",
+    "name_ko": "오른쪽 귀",
+    "color_rgb": [
+      70,
+      100,
+      255
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 6,
+    "name": "left_brow",
+    "name_ko": "왼쪽 눈썹",
+    "color_rgb": [
+      180,
+      70,
+      230
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 7,
+    "name": "right_brow",
+    "name_ko": "오른쪽 눈썹",
+    "color_rgb": [
+      100,
+      60,
+      190
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 8,
+    "name": "left_eye",
+    "name_ko": "왼쪽 눈",
+    "color_rgb": [
+      50,
+      180,
+      255
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 9,
+    "name": "right_eye",
+    "name_ko": "오른쪽 눈",
+    "color_rgb": [
+      60,
+      220,
+      200
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 10,
+    "name": "nose",
+    "name_ko": "코",
+    "color_rgb": [
+      255,
+      160,
+      40
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 11,
+    "name": "inner_mouth",
+    "name_ko": "입 안",
+    "color_rgb": [
+      110,
+      30,
+      55
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 12,
+    "name": "lower_lip",
+    "name_ko": "아랫입술",
+    "color_rgb": [
+      210,
+      60,
+      70
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 13,
+    "name": "upper_lip",
+    "name_ko": "윗입술",
+    "color_rgb": [
+      255,
+      70,
+      110
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 14,
+    "name": "hair",
+    "name_ko": "머리카락",
+    "color_rgb": [
+      90,
+      90,
+      140
+    ],
+    "hidden_in_default_preview": false
+  },
+  {
+    "id": 15,
+    "name": "glasses",
+    "name_ko": "안경",
+    "color_rgb": [
+      120,
+      200,
+      100
+    ],
+    "hidden_in_default_preview": true
+  },
+  {
+    "id": 16,
+    "name": "hat",
+    "name_ko": "모자",
+    "color_rgb": [
+      170,
+      130,
+      100
+    ],
+    "hidden_in_default_preview": true
+  },
+  {
+    "id": 17,
+    "name": "earring",
+    "name_ko": "귀걸이",
+    "color_rgb": [
+      180,
+      180,
+      80
+    ],
+    "hidden_in_default_preview": true
+  },
+  {
+    "id": 18,
+    "name": "necklace",
+    "name_ko": "목걸이",
+    "color_rgb": [
+      150,
+      110,
+      170
+    ],
+    "hidden_in_default_preview": true
+  }
+]

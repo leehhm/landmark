@@ -29,8 +29,8 @@ def main():
     parser.add_argument('--out', type=Path, help='New results directory outside the input and package')
     parser.add_argument('--photos', action='store_true', help='Fit cameras and texture using 6 or 7 photos')
     parser.add_argument('--photo-dir', type=Path, help='Override the default photos/ folder')
-    parser.add_argument('--landmark-dir', type=Path, default=ROOT.parent / 'landmark_468')
-    parser.add_argument('--seg-dir', type=Path, default=ROOT.parent / 'FaceSegmentation')
+    parser.add_argument('--landmark-dir', type=Path, default=ROOT / 'landmark_468')
+    parser.add_argument('--seg-dir', type=Path, default=ROOT / 'FaceSegmentation')
     a = parser.parse_args()
     if not __debug__:
         parser.error('Run without -O. Geometry checks require assertions.')
@@ -64,12 +64,15 @@ def main():
     assert h.T.shape == (17821, 3) and h.landmarks(h.T).shape == (68, 3)
     print(f'GNM ready. {len(h.T)} vertices, {len(h.F)} triangles.', flush=True)
     if a.photos:
+        from prepare_weights import prepare
+        prepare(landmark / 'best.pt')
+        prepare(seg / 'checkpoints/best.pt')
         for f in [
                 landmark / 'model_best_pt.py', landmark / 'best.pt', seg / 'src/faceseg',
                 seg / 'vendor/FGTBT', seg / 'checkpoints/best.pt'
         ]:
             if not f.exists():
-                parser.error(f'External model component missing: {f}')
+                parser.error(f'Photo model component missing: {f}')
         import photo_inputs
     if a.check:
         if a.photos:
